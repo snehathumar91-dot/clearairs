@@ -1,0 +1,7 @@
+dist/
+coverage/
+node_modules/
+.playwright-cli/
+bun.lock
+package-lock.json
+public/

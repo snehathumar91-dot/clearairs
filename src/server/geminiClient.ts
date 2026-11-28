@@ -1,0 +1,149 @@
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { PROFILE_BOUNDS } from '../constants/aqi.ts';
+import {
+  buildAssistantSystemInstruction,
+  buildLiveAirPrompt,
+  buildSmogPlanPrompt,
+  GEMINI_MODEL_NAME,
+  SYSTEM_INSTRUCTION_PLAN,
+} from '../constants/prompts.ts';
+import type {
+  GroundingSource,
+  HouseholdProfile,
+  LiveAirCheckResult,
+  SmogPlan,
+} from '../types/air.ts';
+import { isSafeHttpUrl } from '../utils/sanitization.ts';
+import { parseSmogPlanResponse } from './planParser.ts';
+import { SMOG_PLAN_SCHEMA } from './planSchema.ts';
+
+const MAX_GROUNDING_SOURCES = 4;
+const MIN_PM25_METRIC = 1;
+
+let cachedClient: { apiKey: string; client: GoogleGenAI } | null = null;
+
+function getAiClient(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey.trim() === '' || apiKey === 'MY_GEMINI_API_KEY') {
+    throw new Error(
+      'GEMINI_API_KEY is not configured. Add your key in Settings > Secrets to run live AI plan generation.'
+    );
+  }
+  if (cachedClient && cachedClient.apiKey === apiKey) {
+    return cachedClient.client;
+  }
+  const client = new GoogleGenAI({
+    apiKey,
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
+  cachedClient = { apiKey, client };
+  return client;
+}
+
+/**
+ * Extracts approximate numeric AQI and PM2.5 readings from a plain-text air briefing.
+ */
+export function extractLiveAirMetrics(summary: string): {
+  estimatedAqi: number | null;
+  estimatedPm25: number | null;
+} {
+  const aqiMatch = summary.match(/\bAQI\s*(?:of|around|is|near|:)?\s*(\d{2,3})\b/i);
+  const pmMatch = summary.match(/\bPM2\.5\s*(?:of|around|is|near|:)?\s*(\d{1,3}(?:\.\d+)?)\b/i);
+  const aqi = aqiMatch ? Number(aqiMatch[1]) : null;
+  const pm25 = pmMatch ? Number(pmMatch[1]) : null;
+
+  return {
+    estimatedAqi:
+      aqi !== null && aqi >= PROFILE_BOUNDS.minAqi && aqi <= PROFILE_BOUNDS.maxAqi ? aqi : null,
+    estimatedPm25:
+      pm25 !== null && pm25 >= MIN_PM25_METRIC && pm25 <= PROFILE_BOUNDS.maxAqi ? pm25 : null,
+  };
+}
+
+function extractSafeSources(rawChunks: unknown[]): GroundingSource[] {
+  return rawChunks
+    .map((chunk) => {
+      const web = (chunk as { web?: { title?: string; uri?: string } }).web;
+      if (!web?.uri || !isSafeHttpUrl(web.uri)) return null;
+      return { title: web.title || web.uri, uri: web.uri };
+    })
+    .filter((item): item is GroundingSource => item !== null)
+    .slice(0, MAX_GROUNDING_SOURCES);
+}
+
+/**
+ * Generates a structured winter smog plan tailored to a household's location and profile.
+ */
+export async function generateTailoredSmogPlan(profile: HouseholdProfile): Promise<SmogPlan> {
+  const ai = getAiClient();
+  const response = await ai.models.generateContent({
+    model: GEMINI_MODEL_NAME,
+    contents: buildSmogPlanPrompt(profile),
+    config: {
+      systemInstruction: SYSTEM_INSTRUCTION_PLAN,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      responseMimeType: 'application/json',
+      responseSchema: SMOG_PLAN_SCHEMA,
+    },
+  });
+
+  const rawText = (response.text ?? '').trim();
+  if (!rawText) {
+    throw new Error('The AI model returned an empty response. Please try again.');
+  }
+  return parseSmogPlanResponse(rawText, profile.city);
+}
+
+/**
+ * Queries live local winter air quality and inversion drivers using Google Search grounding.
+ */
+export async function checkLocalWinterAir(city: string): Promise<LiveAirCheckResult> {
+  const ai = getAiClient();
+  const response = await ai.models.generateContent({
+    model: GEMINI_MODEL_NAME,
+    contents: buildLiveAirPrompt(city),
+    config: {
+      tools: [{ googleSearch: {} }],
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    },
+  });
+
+  const summary = (response.text ?? '').trim();
+  const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+  const { estimatedAqi, estimatedPm25 } = extractLiveAirMetrics(summary);
+
+  return {
+    city,
+    summary: summary || `Retrieved latest winter air quality overview for ${city}.`,
+    estimatedAqi,
+    estimatedPm25,
+    inversionNote:
+      'Use mid-afternoon thermal lift windows for brief cross-ventilation and keep filters running overnight.',
+    sources: extractSafeSources(rawChunks),
+  };
+}
+
+/**
+ * Answers a contextual family question grounded in the household's active smog profile.
+ */
+export async function askSmogAssistant(
+  question: string,
+  profile: HouseholdProfile,
+  adoptedTitles: string[]
+): Promise<string> {
+  const ai = getAiClient();
+  const response = await ai.models.generateContent({
+    model: GEMINI_MODEL_NAME,
+    contents: `User question: ${question}`,
+    config: {
+      systemInstruction: buildAssistantSystemInstruction(profile, adoptedTitles),
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    },
+  });
+
+  const text = (response.text ?? '').trim();
+  if (!text) {
+    throw new Error('No response generated by the assistant. Please try rephrasing your question.');
+  }
+  return text;
+}
