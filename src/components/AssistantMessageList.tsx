@@ -1,10 +1,8 @@
 import type { ReactElement, RefObject } from 'react';
 import { Loader2 } from 'lucide-react';
-import { ASSISTANT_COPY } from '../constants/copy.ts';
 import { STARTER_ASSISTANT_PROMPTS } from '../constants/prompts.ts';
-import { FOCUS_RING_TEAL_TIGHT } from '../constants/uiStyles.ts';
+import { ALERT_BANNER_CLASS, FOCUS_RING_TEAL_TIGHT } from '../constants/uiStyles.ts';
 import type { ChatMessage } from '../types/air.ts';
-import { AlertBanner } from './ui/AlertBanner.tsx';
 
 interface AssistantMessageListProps {
   messages: ChatMessage[];
@@ -33,11 +31,13 @@ export function AssistantMessageList({
     >
       {messages.length === 0 && (
         <div className="space-y-3">
-          <p className="text-sm leading-relaxed text-slate-600">{ASSISTANT_COPY.introBody}</p>
+          <p className="text-sm leading-relaxed text-slate-600">
+            Ask any practical question about winter smog, safe outdoor timing, indoor air
+            filtration, or lower-emission swaps for your household. Every answer explains both what
+            to do and its direct measurable impact.
+          </p>
           <div className="space-y-2 pt-2">
-            <p className="text-xs font-medium text-slate-500">
-              {ASSISTANT_COPY.suggestionsHeading}
-            </p>
+            <p className="text-xs font-medium text-slate-500">Suggested questions</p>
             {STARTER_ASSISTANT_PROMPTS.map((q) => (
               <button
                 key={q}
@@ -73,11 +73,15 @@ export function AssistantMessageList({
       {isSending && (
         <div className="mr-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
           <Loader2 className="h-4 w-4 animate-spin text-teal-700" aria-hidden="true" />
-          <span>{ASSISTANT_COPY.thinkingLabel}</span>
+          <span>Analyzing local air impact and household options...</span>
         </div>
       )}
 
-      {error && <AlertBanner message={error} />}
+      {error && (
+        <div role="alert" className={ALERT_BANNER_CLASS}>
+          {error}
+        </div>
+      )}
       <div ref={logEndRef} />
     </div>
   );

@@ -6,19 +6,6 @@ export const API_BODY_LIMIT = '100kb';
 const DEFAULT_RATE_BUCKET_CAP = 500;
 const MS_PER_SECOND = 1000;
 
-/** Content-Security-Policy header allowing local assets, Google Fonts, and AI Studio frame preview. */
-export const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob:",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "frame-ancestors 'self' https://aistudio.google.com https://*.google.com",
-].join('; ');
-
 /** Decision returned by the in-memory per-key fixed-window rate limiter. */
 export interface RateLimitResult {
   allowed: boolean;
@@ -72,12 +59,10 @@ export function createRateLimiter(options: {
 }
 
 /**
- * Applies standard HTTP security headers across all Express responses.
+ * Applies standard HTTP security headers compatible with Vite and embedded previews.
  */
 export const securityHeadersMiddleware: RequestHandler = (_req, res, next) => {
-  res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');

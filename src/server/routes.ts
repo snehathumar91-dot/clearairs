@@ -1,7 +1,6 @@
-import express, { type Express, type RequestHandler } from 'express';
+import express, { type ErrorRequestHandler, type Express, type RequestHandler } from 'express';
 import type { HouseholdProfile, LiveAirCheckResult, SmogPlan } from '../types/air.ts';
 import { askSmogAssistant, checkLocalWinterAir, generateTailoredSmogPlan } from './geminiClient.ts';
-import { logger } from './logger.ts';
 import {
   API_BODY_LIMIT,
   createRateLimitMiddleware,
@@ -60,7 +59,7 @@ function buildGeneratePlanHandler(handlers: AiServiceHandlers): RequestHandler {
       const plan = await handlers.generateTailoredSmogPlan(parsed.data);
       return res.json({ plan });
     } catch (err) {
-      logger.error('Failed to generate tailored smog plan');
+      console.error('[ClearAir] Plan generation error:', err instanceof Error ? err.message : err);
       const mapped = mapAiErrorResponse(err, 'Failed to generate tailored smog plan.');
       return res.status(mapped.status).json({ error: mapped.message });
     }
@@ -77,7 +76,7 @@ function buildAirCheckHandler(handlers: AiServiceHandlers): RequestHandler {
       const result = await handlers.checkLocalWinterAir(parsed.data.city);
       return res.json({ result });
     } catch (err) {
-      logger.error('Failed to check local air quality');
+      console.error('[ClearAir] Live air check error:', err instanceof Error ? err.message : err);
       const mapped = mapAiErrorResponse(err, 'Failed to check local air quality.');
       return res.status(mapped.status).json({ error: mapped.message });
     }
@@ -98,16 +97,32 @@ function buildAssistantHandler(handlers: AiServiceHandlers): RequestHandler {
       );
       return res.json({ answer });
     } catch (err) {
-      logger.error('Assistant request failed');
+      console.error('[ClearAir] Assistant error:', err instanceof Error ? err.message : err);
       const mapped = mapAiErrorResponse(err, 'Assistant request failed.');
       return res.status(mapped.status).json({ error: mapped.message });
     }
   };
 }
 
+const apiErrorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  const status =
+    typeof (err as { status?: unknown }).status === 'number'
+      ? (err as { status: number }).status
+      : 500;
+  if (status === 413) {
+    res.status(413).json({ error: 'Request payload exceeds 100kb limit.' });
+    return;
+  }
+  if (err instanceof SyntaxError && status === 400) {
+    res.status(400).json({ error: 'Malformed JSON request payload.' });
+    return;
+  }
+  res.status(500).json({ error: 'Unexpected server error.' });
+};
+
 /**
  * Builds the configured Express API application with security headers,
- * strict payload validation, and per-IP rate limiting.
+ * strict payload validation, sanitized JSON error handling, and rate limiting.
  */
 export function createApiApp(options: ApiAppOptions = {}): Express {
   const handlers: AiServiceHandlers = options.aiHandlers ?? {
@@ -132,6 +147,7 @@ export function createApiApp(options: ApiAppOptions = {}): Express {
   app.post('/api/generate-plan', enforceAiRateLimit, buildGeneratePlanHandler(handlers));
   app.post('/api/air-check', enforceAiRateLimit, buildAirCheckHandler(handlers));
   app.post('/api/assistant', enforceAiRateLimit, buildAssistantHandler(handlers));
+  app.use('/api', apiErrorHandler);
 
   return app;
 }

@@ -1,5 +1,4 @@
 import type { ReactElement } from 'react';
-import { APP_COPY } from '../constants/copy.ts';
 import { WORKSPACE_NAV_ITEMS } from '../constants/options.ts';
 import { BTN_PRIMARY_TEAL, FOCUS_RING_TEAL, FOCUS_RING_TEAL_TIGHT } from '../constants/uiStyles.ts';
 import type { WorkspaceTab } from '../types/air.ts';
@@ -37,7 +36,7 @@ export function TopBar({ activeTab, onSelectTab, onOpenTailorModal }: TopBarProp
           }}
           className={`font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 rounded ${FOCUS_RING_TEAL}`}
         >
-          {APP_COPY.brandName}
+          ClearAir
         </a>
 
         <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7">
@@ -60,7 +59,7 @@ export function TopBar({ activeTab, onSelectTab, onOpenTailorModal }: TopBarProp
             onClick={onOpenTailorModal}
             className={`${BTN_PRIMARY_TEAL} text-sm`}
           >
-            {APP_COPY.tailorCta}
+            Tailor My Plan
           </button>
         </div>
       </div>

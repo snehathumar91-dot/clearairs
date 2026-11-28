@@ -7,9 +7,21 @@ import {
   SENSITIVITY_LEVELS,
 } from '../constants/options.ts';
 import { INPUT_BASE_CLASS } from '../constants/uiStyles.ts';
+import type { CommuteMode, HeatingSource, HouseholdType, SensitivityLevel } from '../types/air.ts';
 import { SelectField } from './SelectField.tsx';
-import type { TailorFormValues } from './tailorFormUtils.ts';
 import { FormInputField } from './ui/FormInputField.tsx';
+
+/** Controlled string values for the household tailor form. */
+export interface TailorFormValues {
+  city: string;
+  aqi: string;
+  householdType: HouseholdType;
+  householdSize: string;
+  commuteMode: CommuteMode;
+  heatingSource: HeatingSource;
+  sensitivity: SensitivityLevel;
+  lifestyleNotes: string;
+}
 
 interface TailorPlanFormFieldsProps {
   values: TailorFormValues;

@@ -3,7 +3,6 @@ import express, { type Express } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { logger } from './src/server/logger.ts';
 import { createApiApp } from './src/server/routes.ts';
 
 const DEFAULT_PORT = 3000;
@@ -35,7 +34,7 @@ async function startServer(): Promise<void> {
   await mountFrontend(app);
   const port = Number(process.env.PORT) || DEFAULT_PORT;
   app.listen(port, '0.0.0.0', () => {
-    logger.info(`ClearAir server listening on http://localhost:${port}`);
+    console.info(`ClearAir server listening on http://localhost:${port}`);
   });
 }
 

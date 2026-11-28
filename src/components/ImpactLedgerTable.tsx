@@ -1,5 +1,4 @@
 import type { ReactElement } from 'react';
-import { IMPACT_COPY } from '../constants/copy.ts';
 import { FOCUS_RING_TEAL_TIGHT } from '../constants/uiStyles.ts';
 import type { ImpactLedgerItem } from '../types/air.ts';
 
@@ -20,8 +19,12 @@ export function ImpactLedgerTable({
 }: ImpactLedgerTableProps): ReactElement {
   return (
     <div className="mt-10">
-      <h2 className="font-display text-lg font-bold text-slate-900">{IMPACT_COPY.tableHeading}</h2>
-      <p className="mt-1 text-xs text-slate-500">{IMPACT_COPY.tableSubtitle}</p>
+      <h2 className="font-display text-lg font-bold text-slate-900">
+        Complete Choice Impact Ledger
+      </h2>
+      <p className="mt-1 text-xs text-slate-500">
+        Toggle any row to include or exclude it from your household's live projection.
+      </p>
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full min-w-[720px] border-collapse text-left text-xs">

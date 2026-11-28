@@ -37,8 +37,7 @@ Winter thermal inversions trap fine particulate matter (`PM2.5`), nitrogen oxide
 │   │   └── air.ts                    # Shared TypeScript interfaces & strict unions
 │   ├── constants/
 │   │   ├── aqi.ts                    # EPA breakpoints, AQI thresholds & bounds
-│   │   ├── copy.ts                   # Centralized UI copy & timing constants
-│   │   ├── options.ts                # Form select options, filters & asset paths
+│   │   ├── options.ts                # Form select options, filters, timing & asset paths
 │   │   ├── prompts.ts                # Gemini prompt builders & starter questions
 │   │   ├── uiStyles.ts               # Shared accessible Tailwind class constants
 │   │   ├── delhiRoutines.ts          # Delhi NCR routine & IAQ hack presets
@@ -61,19 +60,17 @@ Winter thermal inversions trap fine particulate matter (`PM2.5`), nitrogen oxide
 │   │   ├── useWorkspaceAiActions.ts  # Deduplicated AI calls & request locks
 │   │   └── useClearAirWorkspace.ts   # Composed household workspace state hook
 │   ├── server/
-│   │   ├── routes.ts                 # Express API routes & sanitized error mapping
-│   │   ├── middleware.ts             # Security headers (CSP/DENY), 100kb cap & rate limit
+│   │   ├── routes.ts                 # Express API routes & sanitized JSON error handler
+│   │   ├── middleware.ts             # HTTP security headers, 100kb cap & rate limit
 │   │   ├── validators.ts             # Strict runtime type guards & payload parsers
 │   │   ├── geminiClient.ts           # Server-side @google/genai orchestration
 │   │   ├── planSchema.ts             # Structured JSON responseSchema definition
-│   │   ├── planParser.ts             # Enum normalization & bounds clamping
-│   │   └── logger.ts                 # Typed server logger utility
+│   │   └── planParser.ts             # Enum normalization & bounds clamping
 │   ├── components/
 │   │   ├── ui/                       # Shared accessible UI primitives (DialogShell, etc.)
 │   │   ├── ErrorBoundary.tsx         # Graceful render error recovery UI
 │   │   ├── TopBar.tsx                # Header navigation & modal trigger
-│   │   ├── AirBriefingHero.tsx       # Hero briefing, presets & live air check
-│   │   ├── HeroVisualPanel.tsx       # Ventilation window hero card
+│   │   ├── AirBriefingHero.tsx       # Hero briefing, presets, controls & live air check
 │   │   ├── CompactAirSummary.tsx     # Compact briefing strip for sub-views
 │   │   ├── LiveAirBriefingCard.tsx   # Grounded live AQI card & safe links
 │   │   ├── ImpactKpiStrip.tsx        # 4-column polite live KPI metrics
@@ -81,14 +78,10 @@ Winter thermal inversions trap fine particulate matter (`PM2.5`), nitrogen oxide
 │   │   ├── RoutineCard.tsx           # Individual routine step card
 │   │   ├── SwapCard.tsx              # Habit-vs-alternative swap card
 │   │   ├── IndoorAirView.tsx         # MERV-13 DIY blueprint & IAQ hacks
-│   │   ├── IndoorSpotlightCard.tsx   # Featured MERV-13 engineering card
 │   │   ├── IndoorHackCard.tsx        # Individual indoor air hack card
-│   │   ├── ImpactLedgerView.tsx      # Swaps & cumulative impact summary
-│   │   ├── ImpactSummaryBanner.tsx   # Annual impact & bulk-action banner
-│   │   ├── SwapComparisonRow.tsx     # Detailed habit-vs-swap row
+│   │   ├── ImpactLedgerView.tsx      # Swaps, summary banner & cumulative ledger
 │   │   ├── ImpactLedgerTable.tsx     # Interactive choice impact table
-│   │   ├── CommunityView.tsx         # Neighborhood actions & brief section
-│   │   ├── CommunityBriefCard.tsx    # Clipboard-ready community pledge card
+│   │   ├── CommunityView.tsx         # Neighborhood actions & clipboard pledge brief
 │   │   ├── TailorPlanModal.tsx       # Accessible household customization dialog
 │   │   ├── TailorPlanFormFields.tsx  # Validated profile input fields
 │   │   ├── SelectField.tsx           # Reusable accessible select control
@@ -101,7 +94,7 @@ Winter thermal inversions trap fine particulate matter (`PM2.5`), nitrogen oxide
 │       ├── aiService.test.ts         # Mocked AI responses, errors & fallbacks
 │       ├── hooks.test.tsx            # Dialog trap, debounce, lock & storage tests
 │       ├── App.test.tsx              # Component, heading hierarchy & ARIA tests
-│       └── server.test.ts            # Routes, security headers, limits & parser tests
+│       └── server.test.ts            # Routes, security headers, limits & Gemini client tests
 ```
 
 ---
@@ -142,4 +135,4 @@ APP_URL="http://localhost:3000"
 - **Physical Filtration Ceiling**: `calculateHouseholdImpact` uses multiplicative diminishing returns capped at `92%` indoor PM2.5 reduction so stacking multiple hacks remains physically realistic.
 - **Network Timeouts & Malformed AI Output**: `postJson` enforces an `AbortController` timeout (`25s`), handles unreadable JSON cleanly, and `aiService` supports deterministic local fallbacks.
 - **Rapid Duplicate Submissions**: In-flight `useRef` locks prevent double-clicks or rapid form resubmissions from firing duplicate concurrent API requests.
-- **Security & Accessibility**: Sanitizes and type-validates user payloads on both client and server (`100kb` body cap, CSP, `X-Frame-Options: DENY`, `nosniff`, per-IP rate limits), filters grounding links to public `http:`/`https:` hosts, traps keyboard focus in dialogs, maintains strict `h1 → h2 → h3` headings on every tab, and links validation errors with `aria-invalid` and `aria-describedby`.
+- **Security & Accessibility**: Sanitizes and type-validates user payloads on both client and server (`100kb` body cap, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, sanitized JSON error handler, per-IP rate limits), filters grounding links to public `http:`/`https:` hosts, traps keyboard focus in dialogs, maintains strict `h1 → h2 → h3` headings on every tab, and links validation errors with `aria-invalid` and `aria-describedby`.

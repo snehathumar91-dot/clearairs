@@ -1,4 +1,4 @@
-import { DEFAULT_FALLBACK_AQI } from '../constants/copy.ts';
+import { DEFAULT_FALLBACK_AQI } from '../constants/options.ts';
 import { CITY_PRESETS, DEFAULT_CITY_NAME } from '../constants/presets.ts';
 import type { HouseholdProfile, LiveAirCheckResult, SmogPlan } from '../types/air.ts';
 import { estimatePm25FromAqi } from '../utils/aqiUtils.ts';

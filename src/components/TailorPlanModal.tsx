@@ -1,17 +1,11 @@
 import React, { useEffect, useState, type ReactElement } from 'react';
 import { Loader2 } from 'lucide-react';
 import { PROFILE_BOUNDS } from '../constants/aqi.ts';
-import { TAILOR_MODAL_COPY } from '../constants/copy.ts';
-import { BTN_PRIMARY_TEAL, BTN_SECONDARY } from '../constants/uiStyles.ts';
+import { ALERT_BANNER_CLASS, BTN_PRIMARY_TEAL, BTN_SECONDARY } from '../constants/uiStyles.ts';
 import type { HouseholdProfile } from '../types/air.ts';
+import { estimatePm25FromAqi } from '../utils/aqiUtils.ts';
 import { sanitizeInputText, validateProfileInput } from '../utils/sanitization.ts';
-import {
-  buildSubmittedProfile,
-  toTailorFormValues,
-  type TailorFormValues,
-} from './tailorFormUtils.ts';
-import { TailorPlanFormFields } from './TailorPlanFormFields.tsx';
-import { AlertBanner } from './ui/AlertBanner.tsx';
+import { TailorPlanFormFields, type TailorFormValues } from './TailorPlanFormFields.tsx';
 import { DialogShell } from './ui/DialogShell.tsx';
 
 interface TailorPlanModalProps {
@@ -21,6 +15,38 @@ interface TailorPlanModalProps {
   serverError: string | null;
   onClose: () => void;
   onSubmit: (profile: HouseholdProfile) => Promise<void>;
+}
+
+function toTailorFormValues(profile: HouseholdProfile): TailorFormValues {
+  return {
+    city: profile.city,
+    aqi: String(profile.aqi),
+    householdType: profile.householdType,
+    householdSize: String(profile.householdSize),
+    commuteMode: profile.commuteMode,
+    heatingSource: profile.heatingSource,
+    sensitivity: profile.sensitivity,
+    lifestyleNotes: profile.lifestyleNotes,
+  };
+}
+
+function buildSubmittedProfile(
+  values: TailorFormValues,
+  cleanCity: string,
+  numericAqi: number,
+  numericSize: number
+): HouseholdProfile {
+  return {
+    city: cleanCity,
+    aqi: Math.round(numericAqi),
+    pm25: estimatePm25FromAqi(numericAqi),
+    householdType: values.householdType,
+    householdSize: Math.round(numericSize),
+    commuteMode: values.commuteMode,
+    heatingSource: values.heatingSource,
+    sensitivity: values.sensitivity,
+    lifestyleNotes: sanitizeInputText(values.lifestyleNotes, PROFILE_BOUNDS.maxNotesLength),
+  };
 }
 
 /**
@@ -77,9 +103,9 @@ export function TailorPlanModal({
       isOpen={isOpen}
       onClose={onClose}
       titleId="tailor-modal-title"
-      title={TAILOR_MODAL_COPY.title}
-      subtitle={TAILOR_MODAL_COPY.subtitle}
-      closeLabel={TAILOR_MODAL_COPY.closeAriaLabel}
+      title="Tailor Your Household Smog Plan"
+      subtitle="ClearAir generates a custom routine, indoor filtration guide, and impact ledger for your location and lifestyle."
+      closeLabel="Close tailor plan dialog"
       variant="modal"
     >
       <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
@@ -88,10 +114,14 @@ export function TailorPlanModal({
           fieldErrors={fieldErrors}
           onChange={handleFieldChange}
         />
-        {serverError && <AlertBanner message={serverError} />}
+        {serverError && (
+          <div role="alert" className={ALERT_BANNER_CLASS}>
+            {serverError}
+          </div>
+        )}
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
           <button type="button" onClick={onClose} className={`${BTN_SECONDARY} text-sm`}>
-            {TAILOR_MODAL_COPY.cancelCta}
+            Cancel
           </button>
           <button
             type="submit"
@@ -99,9 +129,7 @@ export function TailorPlanModal({
             className={`${BTN_PRIMARY_TEAL} px-5 text-sm`}
           >
             {isGenerating && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            <span>
-              {isGenerating ? TAILOR_MODAL_COPY.submitBusy : TAILOR_MODAL_COPY.submitIdle}
-            </span>
+            <span>{isGenerating ? 'Generating AI Plan...' : 'Generate Tailored Plan'}</span>
           </button>
         </div>
       </form>

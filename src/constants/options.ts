@@ -8,6 +8,12 @@ import type {
   WorkspaceTab,
 } from '../types/air.ts';
 
+/** Timing and fallback defaults shared across client views and services. */
+export const SEARCH_DEBOUNCE_MS = 120;
+export const CLIPBOARD_RESET_MS = 2000;
+export const DEFAULT_API_TIMEOUT_MS = 25_000;
+export const DEFAULT_FALLBACK_AQI = 180;
+
 /** Top-level workspace navigation items. */
 export const WORKSPACE_NAV_ITEMS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
   { id: 'planner', label: 'Daily Planner' },

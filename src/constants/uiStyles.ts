@@ -17,6 +17,10 @@ export const BTN_DARK = `inline-flex items-center justify-center gap-2 rounded-l
 
 export const BTN_ICON_GHOST = `rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 ${FOCUS_RING_TEAL_TIGHT}`;
 
+/** Shared alert banner surface class. */
+export const ALERT_BANNER_CLASS =
+  'rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800';
+
 /** Shared form input classes. */
 export const INPUT_BASE_CLASS =
   'mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1';

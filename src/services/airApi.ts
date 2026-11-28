@@ -1,4 +1,4 @@
-import { DEFAULT_API_TIMEOUT_MS } from '../constants/copy.ts';
+import { DEFAULT_API_TIMEOUT_MS } from '../constants/options.ts';
 
 const HTTP_TIMEOUT_STATUS = 408;
 

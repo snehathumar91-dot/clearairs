@@ -7,7 +7,6 @@ import { ImpactLedgerView } from './components/ImpactLedgerView.tsx';
 import { IndoorAirView } from './components/IndoorAirView.tsx';
 import { TailorPlanModal } from './components/TailorPlanModal.tsx';
 import { TopBar } from './components/TopBar.tsx';
-import { APP_COPY } from './constants/copy.ts';
 import { CITY_PRESETS } from './constants/presets.ts';
 import { useClearAirWorkspace, type ClearAirWorkspace } from './hooks/useClearAirWorkspace.ts';
 import type { WorkspaceTab } from './types/air.ts';
@@ -88,7 +87,7 @@ export default function App(): ReactElement {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-teal-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-white"
       >
-        {APP_COPY.skipToContent}
+        Skip to main content
       </a>
 
       <TopBar
@@ -119,7 +118,7 @@ export default function App(): ReactElement {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6">
-          <span>{APP_COPY.footerTagline}</span>
+          <span>ClearAir · Winter Smog & Low-Emission Family Guidance</span>
           <span className="font-mono-tabular">
             Active plan: {workspace.plan.city} ({workspace.plan.generatedAt})
           </span>

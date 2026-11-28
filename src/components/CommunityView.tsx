@@ -1,9 +1,8 @@
 import { useState, type ReactElement } from 'react';
-import { Users } from 'lucide-react';
-import { COMMUNITY_COPY } from '../constants/copy.ts';
-import { getAdoptedCardClass } from '../constants/uiStyles.ts';
+import { Check, Copy, Users } from 'lucide-react';
+import { CLIPBOARD_RESET_MS } from '../constants/options.ts';
+import { BTN_DARK, getAdoptedCardClass } from '../constants/uiStyles.ts';
 import type { CommunityAction } from '../types/air.ts';
-import { CommunityBriefCard } from './CommunityBriefCard.tsx';
 import { AdoptionToggleButton } from './ui/AdoptionToggleButton.tsx';
 
 interface CommunityViewProps {
@@ -17,10 +16,21 @@ interface CommunityViewProps {
  * and a clipboard-ready community pledge brief.
  */
 export function CommunityView({ city, actions, pledgeText }: CommunityViewProps): ReactElement {
+  const [copied, setCopied] = useState(false);
   const [joinedIds, setJoinedIds] = useState<string[]>([]);
 
   const toggleJoin = (id: string): void => {
     setJoinedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleCopy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(pledgeText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), CLIPBOARD_RESET_MS);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -32,7 +42,10 @@ export function CommunityView({ city, actions, pledgeText }: CommunityViewProps)
         <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
           Neighborhood & Community Actions · {city}
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600">{COMMUNITY_COPY.subtitle}</p>
+        <p className="mt-1 max-w-2xl text-sm text-slate-600">
+          Winter smog pools across blocks, school gates, and apartment courtyards. Coordinating a
+          handful of neighbors multiplies air-quality gains beyond any single household.
+        </p>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -79,7 +92,39 @@ export function CommunityView({ city, actions, pledgeText }: CommunityViewProps)
         })}
       </div>
 
-      <CommunityBriefCard pledgeText={pledgeText} />
+      <div className="mt-10 rounded-xl border border-slate-200 bg-white p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-display text-lg font-bold text-slate-900">
+              Shareable Neighborhood & School Group Brief
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Copy this ready-to-send summary for your apartment group, PTA chat, or block
+              association.
+            </p>
+          </div>
+          <button type="button" onClick={handleCopy} className={`${BTN_DARK} px-4 py-2 text-xs`}>
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copied to Clipboard</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy Community Brief</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <blockquote className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
+          {pledgeText}
+        </blockquote>
+        <p role="status" aria-live="polite" className="sr-only">
+          {copied ? 'Community brief copied to clipboard.' : ''}
+        </p>
+      </div>
     </section>
   );
 }

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Send } from 'lucide-react';
-import { ASSISTANT_COPY } from '../constants/copy.ts';
 import { BTN_PRIMARY_TEAL, getInputClass } from '../constants/uiStyles.ts';
 import type { ChatMessage, HouseholdProfile } from '../types/air.ts';
 import { sanitizeInputText } from '../utils/sanitization.ts';
@@ -47,7 +46,7 @@ export function AssistantDrawer({
     if (isSending) return;
     const trimmed = sanitizeInputText(input, MAX_QUESTION_CHARS);
     if (trimmed.length < MIN_QUESTION_CHARS) {
-      setValidationError(ASSISTANT_COPY.shortQuestionError);
+      setValidationError('Enter at least 3 characters to ask the assistant.');
       return;
     }
     setValidationError(null);
@@ -63,9 +62,9 @@ export function AssistantDrawer({
       isOpen={isOpen}
       onClose={onClose}
       titleId="assistant-drawer-title"
-      title={ASSISTANT_COPY.title}
+      title="ClearAir Winter Assistant"
       subtitle={subtitle}
-      closeLabel={ASSISTANT_COPY.closeAriaLabel}
+      closeLabel="Close ClearAir assistant"
       variant="drawer"
     >
       <AssistantMessageList
@@ -84,14 +83,14 @@ export function AssistantDrawer({
         )}
         <div className="flex items-center gap-2">
           <label htmlFor="assistant-question-input" className="sr-only">
-            {ASSISTANT_COPY.inputLabel}
+            Ask a winter smog question
           </label>
           <input
             id="assistant-question-input"
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={ASSISTANT_COPY.inputPlaceholder}
+            placeholder="Ask about masks, vents, commute swaps..."
             aria-invalid={hasValidationError}
             aria-describedby={hasValidationError ? 'assistant-question-error' : undefined}
             className={`${getInputClass(hasValidationError)} mt-0 flex-1 py-2.5`}
@@ -99,11 +98,11 @@ export function AssistantDrawer({
           <button
             type="submit"
             disabled={isSending}
-            aria-label={ASSISTANT_COPY.sendAriaLabel}
+            aria-label="Send question"
             className={`${BTN_PRIMARY_TEAL} min-h-[42px] text-sm`}
           >
             <Send className="h-4 w-4" aria-hidden="true" />
-            <span>{ASSISTANT_COPY.sendLabel}</span>
+            <span>Ask</span>
           </button>
         </div>
       </form>
